@@ -375,12 +375,13 @@ if(/ WordPrompterApp/.test(navigator.userAgent))document.getElementById('full').
 .red{background:#d92d20!important;color:#fff!important;border-color:#d92d20!important;font-weight:700}
 body.run #recb{display:none}
 #rdlg>.row:last-child{position:sticky;bottom:-18px;background:#12160f;padding:10px 0 12px;margin-bottom:-12px}
-@media(max-height:500px){.rd .bx{height:40dvh}#rend .bx{height:34dvh}.rd h2{font-size:17px;margin:0}.rd{padding:12px 16px}#rend .row button,#rend .row a{min-height:46px}body.recing #ctl{display:none}#pip{width:120px!important}}
+@media(max-height:500px){.rd .bx{height:40dvh}#rend .bx{height:34dvh}.rd h2{font-size:17px;margin:0}.rd{padding:12px 16px}#rend .row button,#rend .row a{min-height:46px}body.recing #ctl{display:none}}
 #rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1a0f0d;border-top:1px solid #5a2a22}
 #rbar[hidden],#rold[hidden]{display:none}
 #rbar button{min-height:52px;font-size:18px}#rgo{flex:1}
 #rt{min-width:92px;text-align:center;font-weight:700;color:#ffb4a6;font-size:18px}
-#pip{position:absolute;right:10px;bottom:10px;width:min(26vw,190px);border-radius:10px;border:2px solid #fff6;background:#000;z-index:3}
+#pip{position:absolute;left:0;top:0;border-radius:10px;border:2px solid #fff9;background:#000;z-index:3;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pip.mv{border-color:var(--go);opacity:.8}
 #pip.off{display:none}
 #rold{max-width:900px;margin:0 auto 26px;padding:16px 18px;border:1px solid #ff7a66;border-radius:14px}
 #rold p{margin:0 0 10px;font-size:17px}
@@ -397,6 +398,7 @@ body.run #recb{display:none}
 <label id="rbl" hidden>밝기<input id="rb" type="range"></label>
 <label id="rzl" hidden>확대<input id="rz" type="range"></label>
 </div>
+<p class="b">글을 읽을 때 내 모습이 글자를 가리면 <b>손가락으로 끌어 옮기세요.</b> 톡 누르면 크기가 바뀝니다.</p>
 <p class="w" id="rw" hidden></p>
 <div class="row"><button id="rx">닫기</button><button id="rok" class="pri">준비됐습니다</button></div></dialog>
 <dialog id="rend" class="rd"><h2 id="rh">영상을 다 찍었습니다</h2>
@@ -412,9 +414,20 @@ E('list').before(mk('button',{id:'recb',textContent:'영상 찍기'}));
 E('ctl').before(mk('div',{id:'rbar',hidden:true},'<button id="rgo" class="red">● 녹화 시작</button><span id="rt">0:00</span><button id="roff">그만두기</button>'));
 const pip=mk('video',{id:'pip',className:'off',autoplay:true,muted:true,playsInline:true});E('stage').append(pip);
 E('home').querySelector('#add').after(mk('section',{id:'rold',hidden:true},'<p>저장하지 않은 영상이 남아 있습니다.</p><div class="row"><button id="rget" class="pri">영상 꺼내기</button></div>'));
-let C={q:'1080',c:'user',m:'',p:'1'};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
+let C={q:'1080',c:'user',m:'',p:'1',x:1,y:1,z:0};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
 const keep=()=>{try{localStorage.setItem('prompter_rec',JSON.stringify(C))}catch{}};
 const RATE={720:4e6,1080:8e6,2160:25e6},ios=/iPad|iPhone/.test(N.userAgent)||(N.platform==='MacIntel'&&N.maxTouchPoints>1);
+// 내 모습 상자: 끌어서 옮기고, 톡 누르면 크기 바꾸기
+const SZ=[.2,.32,.5],stg=E('stage');
+function put(){const W=stg.clientWidth,H=stg.clientHeight;if(!W||!H)return;const vw=pip.videoWidth||16,vh=pip.videoHeight||9,l=Math.min(W*.96,H*.9,Math.max(96,Math.min(W,H*1.4)*SZ[C.z]))/Math.max(vw,vh),w=vw*l,h=vh*l;
+  Object.assign(pip.style,{width:w+'px',height:h+'px',left:6+C.x*(W-w-12)+'px',top:6+C.y*(H-h-12)+'px'})}
+pip.addEventListener('loadedmetadata',put);pip.addEventListener('resize',put);new ResizeObserver(put).observe(stg);
+let g=null;const lim=v=>Math.max(0,Math.min(1,v));
+pip.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(g)return;try{pip.setPointerCapture(e.pointerId)}catch{}g={i:e.pointerId,x:e.clientX,y:e.clientY,l:pip.offsetLeft,t:pip.offsetTop,m:false}};
+pip.onpointermove=e=>{if(!g||e.pointerId!==g.i)return;e.stopPropagation();const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.m&&Math.hypot(dx,dy)<9)return;g.m=true;pip.classList.add('mv');
+  C.x=lim((g.l+dx-6)/Math.max(1,stg.clientWidth-pip.offsetWidth-12));C.y=lim((g.t+dy-6)/Math.max(1,stg.clientHeight-pip.offsetHeight-12));put()};
+pip.onpointerup=pip.onpointercancel=e=>{if(!g||e.pointerId!==g.i)return;e.stopPropagation();if(!g.m&&e.type==='pointerup')C.z=(C.z+1)%SZ.length;g=null;pip.classList.remove('mv');put();keep()};
+for(const t of['click','dblclick','touchstart','touchmove','touchend','contextmenu'])pip.addEventListener(t,e=>{e.stopPropagation();if(t==='contextmenu')e.preventDefault()});
 let st=null,ac=null,raf=0,rec=null,parts=[],t0=0,tick=0,wl=null,file=null,url='',ses=0;
 // 찍는 동안 기기에도 조금씩 저장해 두어, 꺼져도 남게 함
 const db=()=>new Promise((y,n)=>{const r=indexedDB.open('prompter_rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
@@ -452,7 +465,7 @@ E('rp').onchange=e=>{C.p=e.target.value;keep()};
 const quit=()=>{off();E('rbar').hidden=true;pip.classList.add('off')};
 E('rx').onclick=()=>{E('rdlg').close();quit()};E('rdlg').oncancel=quit;
 E('rok').onclick=()=>{E('rdlg').close();cancelAnimationFrame(raf);ac?.close().catch(()=>{});ac=null;
-  pip.srcObject=st;pip.classList.toggle('mir',C.c==='user');pip.classList.toggle('off',C.p==='0');pip.play?.().catch(()=>{});
+  pip.srcObject=st;pip.classList.toggle('mir',C.c==='user');pip.classList.toggle('off',C.p==='0');put();pip.play?.().catch(()=>{});
   E('rgo').textContent='● 녹화 시작';E('rt').textContent='0:00';E('roff').hidden=false;E('rbar').hidden=false};
 E('roff').onclick=quit;
 E('rgo').onclick=()=>rec?end():begin();
