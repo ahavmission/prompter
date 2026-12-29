@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>아하브선교회 말씀 프롬프터</title>
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말씀 프롬프터">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101a13">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#a9b0a0;--panel:#1c211a;--line:#3b4336;--go:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#home{position:fixed;inset:0;z-index:5;background:#0f1a12;overflow-y:auto;padding:max(24px,4vh) max(20px,6vw) 48px}
+#home header{display:flex;align-items:center;gap:16px;max-width:900px;margin:0 auto 26px}
+#home svg{width:72px;height:72px;flex:none}
+#home h1{margin:0;font-size:32px;line-height:1.1}
+#home header p{margin:4px 0 0;color:var(--mute)}
+#home section{max-width:900px;margin:0 auto 26px}
+#home h2{font-size:18px;margin:0 0 10px;color:#ffe89a}
+.it{display:flex;gap:8px;margin-bottom:8px}
+.it .go{flex:1;text-align:left;min-height:68px;font-size:20px;font-weight:700;white-space:normal;padding:10px 18px;border-radius:14px}
+.it .go small{display:block;font-weight:500;font-size:15px;color:var(--mute)}
+#home h2 small{font-weight:500;color:var(--mute);font-size:15px;margin-left:6px}
+#drop{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 18px;border-radius:20px;background:var(--go);color:#000;cursor:pointer}
+#drop svg{width:52px;height:52px}
+#drop b{font-size:28px;line-height:1.25}
+#drop span{font-size:18px}
+#drop small{font-size:16px;font-weight:700;opacity:.75}
+#drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+#drop:focus-within,#drop.over{outline:4px solid #fff;outline-offset:3px}
+.drag{display:none}
+@media (hover:hover) and (pointer:fine){.drag{display:inline}.tap{display:none}}
+#how{max-width:900px;margin:0 auto 26px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#how summary{padding:15px 18px;font-size:18px;font-weight:700;cursor:pointer;color:#ffe89a}
+#how ol{margin:0;padding:0 20px 16px 44px;font-size:18px;line-height:1.6;word-break:keep-all}
+#how li{margin-bottom:8px}
+#ios p{margin:0;padding:14px 18px;border:1px solid var(--line);border-radius:14px;font-size:17px;line-height:1.6;color:#cdd3c6}
+#ios b{color:#ffe89a}
+#use{max-width:900px;margin:34px auto 10px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:16px;line-height:1.6}
+#use summary{cursor:pointer;padding:6px 0;font-size:16px}
+#use strong{color:#fff}
+#use p{margin:4px 0 0}
+#msg{font-size:18px;font-weight:700;margin:12px 0 0;color:#cfe8ff}
+#new{width:100%;margin-top:10px;min-height:54px;font-size:17px;border-radius:14px}
+</style>
+<div id="home">
+<header><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#ffd84a"/><g fill="none" stroke="#17301c" stroke-width="5" stroke-linecap="round"><path d="M38 33v2a10 10 0 0 0 20 0v-2"/><path d="M28 33v2a20 20 0 0 0 40 0v-2"/><path d="M18 33v2a30 30 0 0 0 60 0v-2"/><path d="M48 33v47M34 81h28"/></g><g fill="#d4420c"><path d="M18 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M28 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M38 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M48 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M58 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M68 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M78 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/></g></svg>
+<div><h1>아하브선교회<br>말씀 프롬프터</h1></div></header>
+<section id="add"><label id="drop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10M14 19l10-10 10 10M8 30v9h32v-9" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>설교 파일 넣기</b><span class="tap">여기를 누르고 파일을 고르세요</span><span class="drag">여기를 누르거나, 파일을 끌어다 놓으세요</span><small>한글(hwpx) · 워드(docx) · 메모장(txt)</small><input id="file" type="file" multiple></label>
+<p id="msg" role="status" hidden></p><button id="new">파일 없이 직접 쓰거나 붙여넣기</button></section>
+<details id="how"><summary>사용 방법 보기</summary><ol><li><b>원고를 누르세요.</b> 큰 글씨로 열립니다.</li><li><b>읽을 시간</b>을 고르고, 글씨는 − + 로 맞추세요. 휴대폰에서는 「설정」을 누르면 나옵니다.</li><li><b>「시작」</b>을 누르세요. 숫자를 센 뒤 글이 저절로 올라갑니다.</li><li>왼쪽 <b>노란 화살표</b> 옆에 온 줄을 읽으세요.</li><li><b>「느리게」 「빠르게」</b>로 빠르기를 바꾸세요. 화면을 누르면 멈추고, 다시 누르면 이어집니다.</li><li>녹화할 때는 카메라를 <b>화면 바로 위, 눈높이</b>에 두세요.</li></ol></details>
+<section id="box" hidden><h2>저장된 원고 <small>누르면 바로 열립니다</small></h2><div id="mine"></div></section>
+<section><h2>예시 원고</h2><div id="series"></div></section>
+<section id="ios" hidden><p><b>아이콘으로 쓰시려면</b> 사파리의 공유 단추(네모에서 화살표가 올라가는 모양)를 누르고 <b>「홈 화면에 추가」</b>를 누르세요. 그런 다음 홈 화면의 아이콘으로 여시고, 원고도 그 안에서 넣어 주세요.</p></section>
+<details id="use"><summary>사용 안내 · 후원 · 문의</summary><div id="useb"><p>이 프로그램은 아하브선교회가 선교 목적으로 보급합니다. 편안히 쓰세요.</p><p>아이패드용 프롬프터 앱 가운데는 1년 사용료가 10만 원이 넘는 것도 있습니다. 아하브선교회는 선교를 위해, 교회와 사역자들을 섬기는 마음으로 이 프로그램을 나누어 드립니다.</p><p><strong><span id="ny">2028</span>년에도 쓰기 원하시는 분은 samuel77@naver.com 으로 이름, 교회 이름, 이메일을 미리 등록해 주세요. 새 비밀번호를 보내 드리겠습니다.</strong></p><p>같은 길을 걷는 목회자와 사역자들에게는 나누어 드려도 좋습니다. 다만 판매하거나 선교가 아닌 다른 목적으로 쓰는 것은 금합니다.</p><p>이런 선교 도구를 계속 잘 만들 수 있도록 선교 후원을 부탁드립니다.<br><strong>선교 후원 · 우리은행 22802391802001 · 전영생 목사</strong><br>문의 · 01032008291</p><p>© 2026 아하브선교회</p></div></details>
+</div>
+<style>
+#stage{position:relative;flex:1;overflow:hidden}
+#view{height:100%;overflow-y:auto;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;scrollbar-width:none;cursor:pointer;padding:0 max(20px,5vw)}
+#view::-webkit-scrollbar{display:none}
+#view.flip{transform:scaleX(-1)}
+#text{max-width:1100px;margin:auto;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#text p{margin:0 0 .45em}
+#text p.end{margin-bottom:1.15em}
+#text p.word{color:#ffe89a}
+#text p.pray{color:#cfe8ff}
+#mark{position:absolute;left:0;top:24%;width:0;height:0;border:13px solid transparent;border-left:18px solid var(--go);pointer-events:none}
+#bar{position:absolute;left:0;top:0;height:4px;width:0;background:var(--go)}
+#count{position:absolute;inset:0;display:grid;place-items:center;background:#000c;font-size:min(40vw,40vh);font-weight:700;color:var(--go);pointer-events:none}
+</style>
+<main id="stage">
+<div id="view" tabindex="0" aria-label="설교 원고"><div id="text"></div></div>
+<div id="mark"></div><div id="bar"></div><div id="count" hidden></div>
+</main>
+<style>
+#ctl{background:#0d100c;border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.set button{border:0;background:none;font-size:24px;width:48px;padding:0}
+.set span{min-width:88px;text-align:center;font-size:15px}
+#play{background:var(--go);color:#000;border-color:var(--go);font-weight:700;font-size:18px;flex:1 1 130px}
+.pick{padding-left:14px;gap:8px;min-height:48px}
+.pick select{min-height:46px;border:0;background:none;color:var(--go);font-weight:700;font-size:18px;padding:0 10px}
+.pick option{background:#1c211a;color:#fff}
+#spd button{width:76px;font-size:17px}
+#spd span{min-width:84px;font-weight:700;color:var(--go)}
+#left{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+[aria-pressed=true]{border-color:var(--go);color:var(--go)}
+body.run #more,body.run #gear,body.run #list{display:none}
+@media(max-width:700px){#more:not(.on){display:none}#play{flex-basis:100%}#spd{flex:1 1 100%;justify-content:space-between}#spd button{flex:1}}
+@media(min-width:701px){#gear{display:none}}
+</style>
+<section id="ctl" aria-label="조절">
+<div class="row">
+<button id="play">시작</button>
+<div class="set" id="spd"><button id="v-" aria-label="느리게">느리게</button><span id="vv"></span><button id="v+" aria-label="빠르게">빠르게</button></div>
+<button id="top">처음으로</button>
+<button id="gear" aria-pressed="false">설정</button>
+<button id="list">목록</button>
+<span id="left"></span>
+</div>
+<div class="row" id="more">
+<label class="set pick">읽을 시간 <select id="min" aria-label="읽을 시간"></select></label>
+<div class="set"><button id="f-" aria-label="글씨 작게">−</button><span id="fv"></span><button id="f+" aria-label="글씨 크게">+</button></div>
+<button id="flip" aria-pressed="false">좌우 뒤집기</button>
+<button id="full">전체 화면</button>
+</div>
+</section>
+<style>
+dialog{width:min(720px,94vw);background:#12160f;color:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 6px;font-size:20px}
+dialog p{margin:0 0 10px;color:var(--mute);font-size:15px}
+#name{width:100%;min-height:48px;background:#000;color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:17px;margin-bottom:8px}
+textarea{width:100%;height:40vh;background:#000;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px;line-height:1.6;resize:none}
+dialog .row{margin-top:12px;justify-content:flex-end}
+</style>
+<dialog id="dlg">
+<h2>원고 넣기</h2>
+<p>한 문장마다 줄을 바꾸고, 쉬는 자리에는 빈 줄을 넣어 주세요. 이 기기에 저장됩니다.</p>
+<input id="name" placeholder="제목" aria-label="제목" maxlength="60">
+<textarea id="own" aria-label="원고"></textarea>
+<div class="row"><button id="del">삭제</button><button id="no">닫기</button><button id="ok">저장</button></div>
+</dialog>
+<script>
+{
+// 줄마다 한 문장. 빈 줄 = 문단 끝. '# ' = 성경 말씀, '~ ' = 기도
+const DAYS=[{id:'d1',name:'부르짖음은 하나님께 들린다',sub:'5분 설교 예시',text:`# 출애굽기 3장 7절 말씀입니다.
+# 여호와께서 이르시되 내가 애굽에 있는 내 백성의 고통을 분명히 보고
+# 그들이 그들의 감독자로 말미암아 부르짖음을 듣고
+# 그 근심을 알고
+
+사랑하는 여러분, 2027년 새해 첫날입니다.
+오늘부터 40일, 우리는 함께 기도의 길을 걷습니다.
+
+그런데 막상 기도하려고 앉으면 말이 나오지 않을 때가 있습니다.
+하고 싶은 말은 가슴에 가득한데, 입에서 나오는 것은 한숨뿐입니다.
+그럴 때 우리는 이렇게 생각합니다.
+‘이것도 기도일까? 하나님이 이런 소리도 들으실까?’
+
+오늘 말씀이 그 질문에 대답합니다.
+
+애굽의 이스라엘 백성이 그랬습니다.
+그들은 노예였습니다.
+날마다 매를 맞으며 벽돌을 구웠습니다.
+잘 준비한 기도문이 있을 리 없었습니다.
+그저 너무 아파서, 더는 견딜 수 없어서 소리를 질렀습니다.
+성경은 그 소리를 ‘부르짖음’이라고 부릅니다.
+히브리어로는 ‘체아카’입니다.
+다듬은 말이 아니라 고통 속에서 터져 나온 외침입니다.
+
+그들은 누구에게 외치는지도 모른 채 울었습니다.
+그런데 성경은 그 소리가 하나님께 상달되었다고 말합니다.
+주소도 없이 부친 편지 같은 울음이, 하나님의 품에 정확히 닿은 것입니다.
+
+그리고 하나님이 말씀하십니다.
+“내가 보았다. 내가 들었다. 내가 안다.”
+여기서 끝나지 않습니다.
+바로 다음 절에서 하나님은 “내가 내려가서”라고 하십니다.
+백성이 하나님께 올라간 것이 아닙니다.
+하나님이 우는 백성에게 내려오셨습니다.
+이것이 은혜입니다.
+
+신약에도 그렇게 부르짖은 사람이 있습니다.
+여리고 길가의 바디매오입니다.
+앞을 보지 못하는 거지였습니다.
+예수님이 지나가신다는 말을 듣고 그가 소리를 질렀습니다.
+“다윗의 자손 예수여, 나를 불쌍히 여기소서!”
+
+사람들은 조용히 하라고 꾸짖었습니다.
+그런데 그는 더 크게 소리를 질렀습니다.
+그때 놀라운 일이 일어납니다.
+예수님이 걸음을 멈추셨습니다.
+수많은 사람이 떠들며 지나가던 그 길에서, 주님은 한 사람의 부르짖음을 들으셨습니다.
+
+여러분, 세상은 우리에게 조용히 하라고 말합니다.
+다들 그렇게 산다고, 유난 떨지 말라고 말합니다.
+그러나 주님은 한 번도 우리에게 시끄럽다고 하지 않으십니다.
+주님은 우리의 소리 앞에 멈춰 서시는 분입니다.
+
+혹시 오래 기도했는데 달라진 것이 없어 지치셨습니까?
+이스라엘도 오래 기다렸습니다.
+그러나 응답이 보이지 않던 그 시간에도
+하나님은 보고 계셨고, 듣고 계셨고, 알고 계셨습니다.
+응답이 보이지 않는다고 해서 하나님이 듣지 않으신 것이 아닙니다.
+
+그러니 오늘은 잘 기도하려고 애쓰지 마십시오.
+말이 막히면 막힌 대로, 눈물이 나면 눈물로 드리십시오.
+“아버지” 한마디면 됩니다.
+그 한마디에 하나님은 내려오시고, 예수님은 걸음을 멈추십니다.
+
+여러분의 부르짖음은 하나님께 들립니다.
+이 믿음 하나를 붙들고, 40일의 첫걸음을 함께 내딛으시기를
+주님의 이름으로 축복합니다.
+
+함께 기도하겠습니다.
+
+~ 우리의 소리를 들으시는 하나님 아버지,
+~ 말이 되지 못한 한숨까지 들어 주시니 감사합니다.
+~ 애굽의 울음을 들으신 주님, 오늘 우리의 울음도 들어 주옵소서.
+~ 바디매오 앞에 멈추신 예수님, 우리 앞에도 멈춰 서 주옵소서.
+~ 40일의 첫걸음을 주님께 맡깁니다.
+~ 끝까지 함께하여 주옵소서.
+~ 예수님의 이름으로 기도합니다. 아멘.`}];
+const $=i=>document.getElementById(i),V=$('view'),T=$('text');
+let S={day:'d1',min:5,sp:100,size:0,flip:false,mine:[]};
+try{S={...S,...JSON.parse(localStorage.getItem('prompter')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('prompter',JSON.stringify(S))}catch{}};
+const MINS=[3,5,7,10,15,20,25,30,35,40,45,50,55,60];if(!MINS.includes(S.min))S.min=5;
+$('min').replaceChildren(...MINS.map(m=>new Option(m+'분',m)));
+if(!S.size)S.size=innerWidth<600?38:Math.min(72,Math.round(innerWidth/17));
+let run=false,pos=0,last=0,timer=0,lock=null;
+const span=()=>Math.max(1,V.scrollHeight-V.clientHeight);
+const frac=()=>Math.min(1,V.scrollTop/span());
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+function show(){
+  if(S.day&&$('home').hidden){(S.at||={})[S.day]=frac()}
+  const p=frac();$('bar').style.width=p*100+'%';
+  $('left').textContent=p>=.999?'끝났습니다':'남은 시간 '+mmss(Math.round(S.min*60*(1-p)*100/S.sp));
+}
+function pad(){T.style.paddingTop=V.clientHeight*.22+'px';T.style.paddingBottom=V.clientHeight*.72+'px'}
+function draw(keep){
+  const p=keep?frac():0;
+  $('min').value=S.min;$('vv').textContent='빠르기 '+S.sp;$('fv').textContent='글씨 '+S.size;
+  T.style.fontSize=S.size+'px';V.classList.toggle('flip',S.flip);$('flip').setAttribute('aria-pressed',S.flip);
+  pad();V.scrollTop=pos=p*span();show();save();
+}
+const find=id=>[...DAYS,...S.mine].find(d=>d.id===id);
+function item(d,edit){
+  const w=document.createElement('div'),b=document.createElement('button'),m=document.createElement('small');
+  w.className='it';b.className='go';b.textContent=d.name;
+  m.textContent=d.sub||'글자 '+d.text.replace(/\s/g,'').length+'자';b.append(m);b.onclick=()=>open(d.id);w.append(b);
+  if(edit){const e=document.createElement('button');e.textContent='고치기';e.onclick=()=>form(d);w.append(e)}
+  return w;
+}
+function home(){stop();$('home').hidden=false;$('series').replaceChildren(...DAYS.map(d=>item(d)));$('mine').replaceChildren(...S.mine.map(d=>item(d,true)));$('box').hidden=!S.mine.length;$('msg').hidden=true}
+function open(id){
+  const at=S.at?.[id]||0;S.day=id;$('home').hidden=true;$('play').textContent='시작';load();
+  if(at>.01&&at<.99){V.scrollTop=at*span();$('play').textContent='이어서';show()}
+}
+async function unzip(buf,want){
+  const d=new DataView(buf),u=new Uint8Array(buf),out={};let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw 0;
+  let p=d.getUint32(e+16,true);
+  for(let n=d.getUint16(e+10,true);n--;){
+    const c=d.getUint32(p+20,true),l=d.getUint16(p+28,true),h=d.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+l));
+    if(want.test(name)){
+      const b=h+30+d.getUint16(h+26,true)+d.getUint16(h+28,true),z=u.subarray(b,b+c);
+      out[name]=d.getUint16(p+10,true)?await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(z);
+    }
+    p+=46+l+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+  }
+  return out;
+}
+async function read(f){
+  const buf=await f.arrayBuffer();
+  if(/\.txt$/i.test(f.name)){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{return new TextDecoder('euc-kr').decode(buf)}}
+  const x=await unzip(buf,/^Contents\/section\d+\.xml$|^word\/document\.xml$/),L=[];
+  for(const k of Object.keys(x).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))){
+    const doc=new DOMParser().parseFromString(x[k],'application/xml');
+    const own=(n,q)=>{while((n=n.parentNode)&&n.localName!=='p');return n===q};
+    for(const q of doc.getElementsByTagNameNS('*','p'))L.push([...q.getElementsByTagNameNS('*','t')].filter(t=>own(t,q)).map(t=>t.textContent).join('').trim());
+  }
+  return L.join('\n');
+}
+let cur=null,sure=false;
+function form(d){cur=d;sure=false;$('del').textContent='삭제';$('del').hidden=!d;$('name').value=d?d.name:'';$('own').value=d?d.text:'';$('dlg').showModal()}
+// 긴 문단은 문장마다 나눔
+const cut=l=>l.length<45||/^[#~] /.test(l)?[l]:l.replace(/([.?!]['"’”)]*)\s+(?=[^\s])/g,'$1\n').split('\n');
+function load(){
+  const src=(find(S.day)||DAYS[0]).text;
+  T.replaceChildren();
+  for(const l of src.split('\n').flatMap(cut)){
+    const s=l.trim();
+    if(!s){T.lastElementChild?.classList.add('end');continue}
+    const e=document.createElement('p');
+    if(s.startsWith('# '))e.className='word';else if(s.startsWith('~ '))e.className='pray';
+    e.textContent=s.replace(/^[#~] /,'');T.append(e);
+  }
+  draw();
+}
+async function wake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
+function stop(){save();run=false;T.style.transform='';clearInterval(timer);timer=0;$('count').hidden=true;document.body.classList.remove('run');$('play').textContent=frac()>0&&frac()<.999?'이어서':'시작';wake(false);keepFit()}
+function keepFit(){requestAnimationFrame(()=>draw(true))}
+function start(){
+  if(frac()>=.999)V.scrollTop=0;
+  document.body.classList.add('run');$('play').textContent='멈춤';keepFit();wake(true);
+  let n=3;$('count').hidden=false;$('count').textContent=n;
+  timer=setInterval(()=>{if(--n){$('count').textContent=n;return}
+    clearInterval(timer);timer=0;$('count').hidden=true;run=true;pos=V.scrollTop;last=performance.now();requestAnimationFrame(step)},1000);
+}
+function step(t){
+  if(!run)return;
+  if(Math.abs(V.scrollTop-pos)>4)pos=V.scrollTop; // 손으로 옮긴 자리에서 이어감
+  pos+=span()/(S.min*60)*S.sp/100*Math.min(.2,(t-last)/1000);last=t;V.scrollTop=Math.floor(pos);T.style.transform=`translate3d(0,${Math.floor(pos)-pos}px,0)`;show();
+  if(pos>=span()-1){stop();return}
+  requestAnimationFrame(step);
+}
+const toggle=()=>run||timer?stop():start();
+$('play').onclick=toggle;V.onclick=toggle;
+$('top').onclick=()=>{stop();V.scrollTop=0;save();show();$('play').textContent='시작'};
+const speed=d=>{S.sp=Math.min(300,Math.max(30,S.sp+d));$('vv').textContent='빠르기 '+S.sp;show();save()};
+const size=d=>{S.size=Math.min(140,Math.max(22,S.size+d));draw(true)};
+$('v-').onclick=()=>speed(-10);$('v+').onclick=()=>speed(10);
+$('min').onchange=e=>{S.min=+e.target.value;S.sp=100;draw(true)};
+$('f-').onclick=()=>size(-4);$('f+').onclick=()=>size(4);
+$('flip').onclick=()=>{S.flip=!S.flip;draw(true)};
+$('full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{$('full').hidden=true})}catch{$('full').hidden=true}};
+$('list').onclick=home;$('new').onclick=()=>form(null);
+const take=async files=>{
+  const ok=[],bad=[];
+  for(const f of files){try{const t=(await read(f)).replace(/\r/g,'').replace(/^[ \t]*(-{3,}|={3,}|\*{3,})[ \t]*$/gm,'').replace(/^#+[ \t]+/gm,'').replace(/\*\*/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!t)throw 0;
+    S.mine.unshift({id:'m'+Date.now()+ok.length,name:f.name.replace(/\.\w+$/,''),text:t});ok.push(f.name)}catch{bad.push(f.name)}}
+  save();home();$('msg').hidden=false;
+  const old=bad.some(n=>/\.hwp$/i.test(n));
+  $('msg').textContent=(ok.length?`저장했습니다. 아래에서 「${S.mine[0].name}」 칸을 누르세요. `:'')+(bad.length?`${bad.join(', ')} 파일은 읽지 못했습니다. ${old?'한글에서 「다른 이름으로 저장」을 눌러 hwpx로 저장한 뒤 넣어 주세요.':'한글(hwpx), 워드(docx), 메모장(txt) 파일만 됩니다.'}`:'');
+};
+$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await take(f)};
+for(const t of ['dragenter','dragover'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();if($('home').inert)return;$('drop').classList.remove('over');if(!$('home').hidden&&!$('dlg').open&&e.dataTransfer.files.length)take([...e.dataTransfer.files])});
+$('gear').onclick=()=>$('gear').setAttribute('aria-pressed',$('more').classList.toggle('on'));
+$('no').onclick=()=>$('dlg').close();
+$('ok').onclick=()=>{const t=$('own').value.trim();if(!t){$('own').focus();return}
+  const n=$('name').value.trim()||t.split('\n')[0].replace(/^[#~] /,'').slice(0,30);
+  if(cur){cur.name=n;cur.text=t}else S.mine.unshift({id:'m'+Date.now(),name:n,text:t});save();$('dlg').close();home()};
+$('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='정말 삭제';return}S.mine=S.mine.filter(d=>d!==cur);save();$('dlg').close();home()};
+V.onscroll=()=>{if(!run)show()};
+addEventListener('keydown',e=>{
+  if($('dlg').open||!$('home').hidden||e.target.tagName==='SELECT')return;
+  const k={' ':toggle,Enter:toggle,PageDown:toggle,PageUp:()=>$('top').click(),ArrowUp:()=>speed(10),ArrowDown:()=>speed(-10),ArrowRight:()=>size(4),ArrowLeft:()=>size(-4),Home:()=>$('top').click()}[e.key];
+  if(k&&!(/^( |Enter)$/.test(e.key)&&e.target.tagName==='BUTTON')){e.preventDefault();k()}
+});
+const ro=new ResizeObserver(()=>draw(true));ro.observe($('stage'));
+load();home();document.fonts?.ready.then(()=>draw(true));
+}
+if(/ WordPrompterApp/.test(navigator.userAgent))document.getElementById('full').hidden=true;
+</script>
+<style>
+#lock{position:fixed;inset:0;z-index:99;background:#101a13;display:grid;place-items:center;padding:24px;overflow:auto}
+#lock[hidden]{display:none}
+#lock form{width:100%;max-width:560px;display:grid;gap:14px;text-align:center}
+#lock svg{width:96px;margin:auto}
+#lock h1{font-size:26px;line-height:1.3;margin:0}
+#lock label{font-size:19px;font-weight:700}
+#lock input{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--line);background:#000;color:#fff;font-size:30px;text-align:center;letter-spacing:.12em}
+#lock button{min-height:60px;border-radius:14px;background:var(--go);color:#000;border-color:var(--go);font-size:20px;font-weight:700}
+#lock p{margin:0;font-size:17px;color:#cdd3c6;line-height:1.55;word-break:keep-all}
+#lock p b{color:#ffe89a;user-select:text;-webkit-user-select:text}
+#note{text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px;margin-top:4px}
+#note h2{font-size:18px;margin:0 0 8px;color:#ffe89a}
+#lock #note p{font-size:16px;margin-top:8px}
+#note strong{color:#fff}
+#lock #bad{color:#ffb4a0;font-weight:700}
+</style>
+<div id="lock"><form><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#ffd84a"/><g fill="none" stroke="#17301c" stroke-width="5" stroke-linecap="round"><path d="M38 33v2a10 10 0 0 0 20 0v-2"/><path d="M28 33v2a20 20 0 0 0 40 0v-2"/><path d="M18 33v2a30 30 0 0 0 60 0v-2"/><path d="M48 33v47M34 81h28"/></g><g fill="#d4420c"><path d="M18 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M28 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M38 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M48 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M58 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M68 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/><path d="M78 15.5c3.4 4.2 4.2 6.3 4.2 8.6a4.2 4.2 0 0 1-8.4 0c0-2.3.8-4.4 4.2-8.6Z"/></g></svg><h1>아하브선교회<br>말씀 프롬프터</h1><label for="pw"><span id="yr"></span>년 비밀번호 8자리</label><input id="pw" type="text" inputmode="numeric" autocomplete="off" maxlength="20"><button>열기</button><p id="bad" role="alert" hidden>비밀번호가 맞지 않습니다. 다시 넣어 주세요.</p><p id="now" hidden>번호를 넣어 두었습니다. <b>「열기」</b>만 누르세요.</p><section id="note"><h2>사용 안내</h2><div id="noteb"></div></section></form></div>
+<script>(()=>{
+const K={"2027": 1142118533, "2028": 1742470149, "2029": 294696357, "2030": 916534725, "2031": 1545210789, "2032": 4222099653, "2033": 3627096917, "2034": 3183868677, "2035": 1474690581, "2036": 1726727557},E=id=>document.getElementById(id),L=E('lock'),I=E('pw'),B=E('bad');
+const Y=Math.min(2036,Math.max(2027,new Date().getFullYear()));
+const h=t=>{let x=2166136261;for(let r=0;r<3000;r++)for(const c of t)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x};
+let ok='';try{ok=localStorage.getItem('prompter_key')}catch{}
+E('yr').textContent=Y;E('ny').textContent=Y+1;
+E('noteb').innerHTML=E('useb').innerHTML.replace(' id="ny"','');
+if(ok===String(K[Y])){L.hidden=true;return}
+E('home').inert=true;
+if(Y===2027){I.value='10072854';E('now').hidden=false;}else I.focus();
+L.querySelector('form').onsubmit=e=>{e.preventDefault();
+if(h(Y+I.value.replace(/[\s-]/g,''))===K[Y]){try{localStorage.setItem('prompter_key',K[Y])}catch{}L.hidden=true;E('home').inert=false}
+else{B.hidden=false;I.value='';I.focus()}};
+})()</script>
+<script>if((/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone)document.getElementById('ios').hidden=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+
+</body>
+</html>
