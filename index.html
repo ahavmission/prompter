@@ -455,10 +455,13 @@ async function cam(){
   v.onloadedmetadata=v.onresize=()=>{const s=Math.min(v.videoWidth,v.videoHeight),L=v.videoWidth>=v.videoHeight;
     const m=+E('min').value,mb=Math.round((RATE[C.q]+128e3)/8e6*60*m);
     E('rinfo').textContent=`${L?'가로':'세로'} 영상 · ${s>=2100?'4K':s>=1000?'1080p(좋음)':s>=700?'720p(보통)':s+'p'} · ${m}분에 약 ${mb>=1000?(mb/1000).toFixed(1)+'GB':mb+'MB'}`;
-    if(!L)warn('지금은 세로 영상입니다. 유튜브용은 기기를 가로로 돌려 주세요.');else if(+C.q>s*1.2)warn('이 카메라는 고르신 화질까지 나오지 않아, 가장 좋은 화질로 맞췄습니다.');else warn('');
+    if(!L)warn('지금은 세로 영상입니다. 유튜브용은 기기를 가로로 돌려 주세요.');else if(+C.q>s*1.2)warn('이 카메라는 고르신 화질까지 나오지 않아, 가장 좋은 화질로 맞췄습니다.');else if(!(pc&&/가상 카메라|virtual/i.test(vt.label)))warn('');
     if(ios&&N.standalone)warn('아이콘으로 여셨습니다. 영상을 찍을 때는 사파리에서 주소를 직접 여시는 쪽이 안전합니다.')};
   const al=await N.mediaDevices.enumerateDevices();
-  if(pc){const cs=al.filter(d=>d.kind==='videoinput');E('rc').replaceChildren(...cs.map((d,i)=>new Option((d.label||'카메라 '+(i+1)).replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i,''),d.deviceId)));E('rc').value=vt.getSettings().deviceId}
+  if(pc){const cs=al.filter(d=>d.kind==='videoinput'),vir=d=>/가상 카메라|virtual/i.test(d?.label||''),me=cs.find(d=>d.deviceId===vt.getSettings().deviceId),real=cs.find(d=>d.label&&!vir(d));
+    if(!C.pk&&vir(me)&&real&&C.v!==real.deviceId){C.v=real.deviceId;return cam()}
+    if(vir(me))warn('휴대폰을 카메라로 쓰는 중입니다. 까맣게 나오면 휴대폰 잠금을 풀고 알림을 허락하시거나, 위 「카메라」 칸에서 다른 카메라를 고르세요.');
+E('rc').replaceChildren(...cs.map((d,i)=>new Option((d.label||'카메라 '+(i+1)).replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i,''),d.deviceId)));E('rc').value=vt.getSettings().deviceId}
   const ds=al.filter(d=>d.kind==='audioinput'&&d.deviceId!=='communications'),now=at.getSettings().deviceId;
   E('rm').replaceChildren(...ds.map((d,i)=>new Option(d.label||'마이크 '+(i+1),d.deviceId)));if(ds.some(d=>d.deviceId===now))E('rm').value=now;E('rml').hidden=ds.length<2;
   const cap=vt.getCapabilities?.()||{};
@@ -469,7 +472,7 @@ async function cam(){
 }
 function setup(){if(document.body.classList.contains('run'))E('play').click();E('rq').value=C.q;if(!pc)E('rc').value=C.c;E('rp').value=C.p;E('rbar').hidden=true;pip.classList.add('off');E('rdlg').showModal();cam()}
 E('recb').onclick=setup;self.recOpen=setup;if(!E('home').hidden)home();
-for(const[i,k]of[['rq','q'],['rc',pc?'v':'c'],['rm','m']])E(i).onchange=e=>{C[k]=e.target.value;keep();cam()};
+for(const[i,k]of[['rq','q'],['rc',pc?'v':'c'],['rm','m']])E(i).onchange=e=>{C[k]=e.target.value;if(k==='v')C.pk=1;keep();cam()};
 E('rp').onchange=e=>{C.p=e.target.value;keep()};
 const quit=()=>{off();E('rbar').hidden=true;pip.classList.add('off')};
 E('rx').onclick=()=>{E('rdlg').close();quit()};E('rdlg').oncancel=quit;
