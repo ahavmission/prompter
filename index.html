@@ -457,41 +457,38 @@ function segOn(){return segP??=(async()=>{const U=n=>String(new URL('bg/'+n,docu
   if(!self.SelfieSegmentation)await new Promise((y,n)=>{const e=document.createElement('script');e.src=U('selfie_segmentation.js');e.onload=y;e.onerror=n;document.head.append(e)});
   const w=await fetch(U('seg.wasm.gz'));if(!w.ok)throw Error('wasm');const wb=URL.createObjectURL(new Blob([await new Response(w.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()],{type:'application/wasm'}));
   const z=new SelfieSegmentation({locateFile:n=>/simd_wasm_bin\.wasm$/.test(n)?wb:/\.data$/.test(n)?URL.createObjectURL(new Blob([])):U(n)});z.setOptions({modelSelection:1});z.onResults(r=>{mask=r.segmentationMask});await z.initialize();return seg=z})().catch(e=>{segP=null;throw e})}
-// 가장자리를 원래 화면의 색을 보고 다듬어 합침
-const VS='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;u.y=1.-u.y;gl_Position=vec4(p,0,1);}',FS=`precision highp float;varying vec2 u;uniform sampler2D V,M,B,O;uniform vec4 r,b;uniform vec2 px;uniform float keep;
-float mk(vec2 q){return texture2D(M,q).a;}
-void main(){vec2 q=(u-r.xy)/r.zw;vec3 bg=texture2D(B,b.xy+u*b.zw).rgb;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(bg,1.);return;}
- vec3 c=texture2D(V,q).rgb;float s=0.,w=0.;
- for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 d=vec2(float(i),float(j));vec2 z=q+d*px;vec3 k=texture2D(V,z).rgb-c;float g=exp(-dot(d,d)/9.-dot(k,k)*55.);s+=mk(z)*g;w+=g;}
- float a=smoothstep(.38,.78,s/w);float e=a*(1.-a)*4.;
- vec3 f=mix(c,c*.86+bg*.14,e*.8);gl_FragColor=vec4(mix(bg,f,a),1.);}`;
-function glNew(){const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:false,preserveDrawingBuffer:true,premultipliedAlpha:false});if(!g)throw Error('webgl');
-  const P=g.createProgram();for(const[t,x]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const o=g.createShader(t);g.shaderSource(o,x);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));g.attachShader(P,o)}
-  g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(P,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
-  const T={};['V','M','B'].forEach((n,i)=>{const t=g.createTexture();T[n]=[t,i];g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);g.uniform1i(g.getUniformLocation(P,n),i)});
-  const up=(n,x)=>{g.activeTexture(g.TEXTURE0+T[n][1]);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,x)},U=n=>g.getUniformLocation(P,n);
-  return{c,up,draw(W,H,r,b,px){if(c.width!==W||c.height!==H){c.width=W;c.height=H}g.viewport(0,0,W,H);g.uniform4fv(U('r'),r);g.uniform4fv(U('b'),b);g.uniform2fv(U('px'),px);g.drawArrays(g.TRIANGLES,0,3)},end(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
+// 사람의 가장자리만 골라 원래 화면의 색을 보고 다듬음. 그래픽 카드가 없는 PC에서도 빠르게 돌도록 CPU로 계산
+const CO=new Float32Array(1024),SP=[];for(let i=0;i<1024;i++)CO[i]=Math.exp(-i/47);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)SP.push([i,j,Math.exp(-(i*i+j*j)/9)]);
+function cutter(iw,ih){const k=640/Math.max(iw,ih),w=Math.round(iw*k),h=Math.round(ih*k),mkc=()=>{const c=mk('canvas',{width:w,height:h});return[c,c.getContext('2d',{willReadFrequently:true})]},[fc,fx]=mkc(),[mc,mx]=mkc(),[ac2,ax]=mkc(),im=ax.createImageData(w,h),out=im.data,prev=new Float32Array(w*h),cur=new Float32Array(w*h);let first=true;
+  const sm=mk('canvas',iw>=ih?{width:256,height:144}:{width:256,height:256}),sx=sm.getContext('2d');
+  return{sm,c:ac2,feed(v){sx.drawImage(v,0,0,sm.width,sm.height)},run(f,m){fx.drawImage(f,0,0,w,h);mx.clearRect(0,0,w,h);mx.drawImage(m,0,0,w,h);const F=fx.getImageData(0,0,w,h).data,M=mx.getImageData(0,0,w,h).data;
+    for(let i=0,n=w*h;i<n;i++){const z=M[i*4+3]/255;cur[i]=first?z:z*.7+prev[i]*.3}first=false;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){let a=cur[i];
+      if(a>.03&&a<.98){const p=i*4,r=F[p],g=F[p+1],b=F[p+2];let s=0,t=0;for(let q=0;q<49;q++){const S=SP[q],X=x+S[0],Y=y+S[1];if(X<0||Y<0||X>=w||Y>=h)continue;const o=Y*w+X,e=o*4,dr=F[e]-r,dg=F[e+1]-g,db=F[e+2]-b,d=(dr*dr+dg*dg+db*db)>>5,c=S[2]*(d<1024?CO[d]:0);s+=cur[o]*c;t+=c}a=s/t}
+      a=(a-.42)/.42;a=a<=0?0:a>=1?1:a*a*(3-2*a);out[i*4+3]=a*255}
+    prev.set(cur);ax.putImageData(im,0,0)}}}
 async function mixOn(){const v=mk('video',{muted:true,playsInline:true,autoplay:true});v.srcObject=st;v.play().catch(()=>{});
   if(!v.videoWidth)await new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});setTimeout(r,4000)});
   const vw=v.videoWidth||1280,vh=v.videoHeight||720,up=C.sh==='h',B=C.bg,c=mk('canvas',up?{width:Math.min(vw,vh),height:Math.round(Math.min(vw,vh)*16/9)}:{width:vw,height:vh}),x=c.getContext('2d',{alpha:false}),a=new(self.AudioContext||webkitAudioContext)();a.resume();
   const m=mix={v,c,x,ac:a,out:a.createMediaStreamDestination(),r:0,n:0,ms:0};hook();
-  let gl=null,img=null;const W=c.width,H=c.height;
-  if(B!=='0'){[img]=await Promise.all([B==='blur'?null:B==='mine'?mineGet():pic(B+(H>W?'-h':'')),segOn()]);if(mix!==m)return;if(B==='mine'&&!img)throw Error('nopic');gl=m.gl=glNew();if(img)gl.up('B',img)}
-  const small=mk('canvas',{width:Math.round(W/12),height:Math.round(H/12)}),sx=small.getContext('2d');
+  let gl=null,img=null,cut=null,cw=0;const W=c.width,H=c.height;
+  if(B!=='0'){[img]=await Promise.all([B==='blur'?null:B==='mine'?mineGet():pic(B+(H>W?'-h':'')),segOn()]);if(mix!==m)return;if(B==='mine'&&!img)throw Error('nopic');gl=true}
+  const small=mk('canvas',{width:Math.round(W/12),height:Math.round(H/12)}),sx=small.getContext('2d'),pc2=mk('canvas',{width:W,height:H}),px=pc2.getContext('2d');
   const cov=(iw,ih,zoom=1)=>{const k=Math.max(W/iw,H/ih)*zoom;return[(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k]};
   const paint=async()=>{const iw=v.videoWidth,ih=v.videoHeight;if(!iw)return;let q=cov(iw,ih);
     if(!gl){x.drawImage(v,...q);return}
     if(H>W&&img){const k=H*.74/ih;q=[(W-iw*k)/2,H-ih*k,iw*k,ih*k]}
-    const f=await createImageBitmap(v);await seg.send({image:v});if(mix!==m||!mask){f.close();return}
-    gl.up('V',f);gl.up('M',mask);let b;
-    if(img){const k=Math.max(W/img.width,H/img.height);b=[(1-W/k/img.width)/2,(1-H/k/img.height)/2,W/k/img.width,H/k/img.height]}
-    else{sx.filter='blur(2.2px)';sx.drawImage(f,...q.map((z,i)=>z/12+(i<2?-1.5:3)));gl.up('B',small);b=[0,0,1,1]}
-    gl.draw(W,H,[q[0]/W,q[1]/H,q[2]/W,q[3]/H],b,[2.2/iw,2.2/ih]);f.close();x.drawImage(gl.c,0,0)};
+    if(!cut||cw!==iw){cut=cutter(iw,ih);cw=iw}
+    const f=await createImageBitmap(v);cut.feed(f);await seg.send({image:cut.sm});if(mix!==m||!mask){f.close();return}
+    cut.run(f,mask);px.globalCompositeOperation='copy';px.drawImage(cut.c,...q);px.globalCompositeOperation='source-in';px.drawImage(f,...q);
+    if(img){const z=cov(img.width,img.height);x.drawImage(img,...z)}
+    else{sx.filter='blur(2.2px)';sx.drawImage(f,...q.map((z,i)=>z/12+(i<2?-1.5:3)));x.drawImage(small,0,0,W,H)}
+    x.drawImage(pc2,0,0);f.close()};
   let busy=false,last=-1;const f=()=>{if(mix!==m)return;m.r=requestAnimationFrame(f);if(busy||v.readyState<2||v.currentTime===last)return;last=v.currentTime;busy=true;const t=performance.now();
     paint().catch(()=>{}).finally(()=>{busy=false;if(gl&&++m.n>5){m.ms+=(performance.now()-t-m.ms)*.08;if(m.n===60&&m.ms>85&&E('rdlg').open)warn('이 기기에는 배경 바꾸기가 조금 무겁습니다. 움직임이 끊겨 보이면 화질을 낮추거나 배경을 「그대로」로 두세요.')}})};
   await paint().catch(()=>{});f();
   m.view=c.captureStream(30);m.s=new MediaStream([...m.view.getVideoTracks(),...m.out.stream.getAudioTracks()])}
-function mixOff(){if(!mix)return;const m=mix;mix=null;cancelAnimationFrame(m.r);clearInterval(m.w);m.s?.getTracks().forEach(t=>t.stop());m.v.srcObject=null;m.gl?.end();m.ac.close().catch(()=>{});lost.hidden=true}
+function mixOff(){if(!mix)return;const m=mix;mix=null;cancelAnimationFrame(m.r);clearInterval(m.w);m.s?.getTracks().forEach(t=>t.stop());m.v.srcObject=null;m.ac.close().catch(()=>{});lost.hidden=true}
 function watch(){if(!mix||fix)return;const now=performance.now(),v=st.getVideoTracks()[0],a=st.getAudioTracks()[0];
   if(mix.v.currentTime!==lastT){lastT=mix.v.currentTime;seen=now}
   const bv=v.readyState!=='live'||now-seen>3000,ba=a.readyState!=='live';if(bv||ba)heal(bv,ba)}
