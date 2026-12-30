@@ -420,9 +420,9 @@ E('list').before(mk('button',{id:'recb',textContent:'영상 찍기'}));
 E('ctl').before(mk('div',{id:'rbar',hidden:true},'<button id="rgo" class="red">● 녹화 시작</button><span id="rt">0:00</span><button id="roff">그만두기</button>'));
 const pip=mk('video',{id:'pip',className:'off',autoplay:true,muted:true,playsInline:true});E('stage').append(pip);
 E('home').querySelector('#add').after(mk('section',{id:'rold',hidden:true},'<p>저장하지 않은 영상이 남아 있습니다.</p><div class="row"><button id="rget" class="pri">영상 꺼내기</button></div>'));
-let C={q:'1080',c:'user',m:'',p:'1',x:1,y:1,z:0};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
+let C={q:'1080',c:'user',m:'',v:'',p:'1',x:1,y:1,z:0};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
 const keep=()=>{try{localStorage.setItem('prompter_rec',JSON.stringify(C))}catch{}};
-const RATE={720:4e6,1080:8e6,2160:25e6},ios=/iPad|iPhone/.test(N.userAgent)||(N.platform==='MacIntel'&&N.maxTouchPoints>1);
+const RATE={720:4e6,1080:8e6,2160:25e6},ios=/iPad|iPhone/.test(N.userAgent)||(N.platform==='MacIntel'&&N.maxTouchPoints>1),pc=!ios&&!/Android|Mobile/i.test(N.userAgent);
 // 내 모습 상자: 끌어서 옮기고, 톡 누르면 크기 바꾸기
 const SZ=[.2,.32,.5],stg=E('stage');
 function put(){const W=stg.clientWidth,H=stg.clientHeight;if(!W||!H)return;const vw=pip.videoWidth||16,vh=pip.videoHeight||9,l=Math.min(W*.96,H*.9,Math.max(96,Math.min(W,H*1.4)*SZ[C.z]))/Math.max(vw,vh),w=vw*l,h=vh*l;
@@ -446,7 +446,8 @@ async function cam(){
   off();E('rok').disabled=true;warn('');E('rinfo').textContent='카메라를 켜는 중입니다.';
   const h=+C.q,w=Math.round(h*16/9);
   const a={echoCancellation:false,noiseSuppression:true,autoGainControl:true};if(C.m)a.deviceId={ideal:C.m};
-  try{st=await N.mediaDevices.getUserMedia({video:{facingMode:C.c,width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:a})}
+  const gum=v=>N.mediaDevices.getUserMedia({video:{...v,width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:a});
+  try{if(pc&&C.v)try{st=await gum({deviceId:{exact:C.v}})}catch(e){if(e.name==='NotAllowedError')throw e;C.v='';st=await gum({})}else st=await gum(pc?{}:{facingMode:C.c})}
   catch(e){E('rinfo').textContent='';warn(e.name==='NotAllowedError'?'카메라와 마이크를 쓰도록 허락해 주세요. 주소창 옆의 설정에서 「카메라」와 「마이크」를 「허용」으로 바꾼 뒤 다시 눌러 주세요.':e.name==='NotFoundError'?'이 기기에서 카메라나 마이크를 찾지 못했습니다.':'카메라를 켜지 못했습니다. 카메라를 쓰는 다른 앱을 끄고 다시 눌러 주세요.');return}
   if(!E('rdlg').open){off();return}
   const v=E('rv');v.srcObject=st;v.classList.toggle('mir',C.c==='user');v.play?.().catch(()=>{});
@@ -456,7 +457,9 @@ async function cam(){
     E('rinfo').textContent=`${L?'가로':'세로'} 영상 · ${s>=2100?'4K':s>=1000?'1080p(좋음)':s>=700?'720p(보통)':s+'p'} · ${m}분에 약 ${mb>=1000?(mb/1000).toFixed(1)+'GB':mb+'MB'}`;
     if(!L)warn('지금은 세로 영상입니다. 유튜브용은 기기를 가로로 돌려 주세요.');else if(+C.q>s*1.2)warn('이 카메라는 고르신 화질까지 나오지 않아, 가장 좋은 화질로 맞췄습니다.');else warn('');
     if(ios&&N.standalone)warn('아이콘으로 여셨습니다. 영상을 찍을 때는 사파리에서 주소를 직접 여시는 쪽이 안전합니다.')};
-  const ds=(await N.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='communications'),now=at.getSettings().deviceId;
+  const al=await N.mediaDevices.enumerateDevices();
+  if(pc){const cs=al.filter(d=>d.kind==='videoinput');E('rc').replaceChildren(...cs.map((d,i)=>new Option((d.label||'카메라 '+(i+1)).replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i,''),d.deviceId)));E('rc').value=vt.getSettings().deviceId}
+  const ds=al.filter(d=>d.kind==='audioinput'&&d.deviceId!=='communications'),now=at.getSettings().deviceId;
   E('rm').replaceChildren(...ds.map((d,i)=>new Option(d.label||'마이크 '+(i+1),d.deviceId)));if(ds.some(d=>d.deviceId===now))E('rm').value=now;E('rml').hidden=ds.length<2;
   const cap=vt.getCapabilities?.()||{};
   for(const[k,id]of[['exposureCompensation','rb'],['zoom','rz']]){const c=cap[k],r=E(id);E(id+'l').hidden=!(c&&c.max>c.min);if(c&&c.max>c.min){r.min=c.min;r.max=c.max;r.step=c.step||.1;r.value=vt.getSettings()[k]??(k==='zoom'?c.min:0);r.oninput=()=>vt.applyConstraints({advanced:[{[k]:+r.value}]}).catch(()=>{})}}
@@ -464,9 +467,9 @@ async function cam(){
     const f=()=>{an.getByteTimeDomainData(b);let m=0;for(const x of b)m=Math.max(m,Math.abs(x-128));E('lev').firstChild.style.width=Math.min(100,m*1.4)+'%';raf=requestAnimationFrame(f)};f()}catch{}
   E('rok').disabled=false;
 }
-function setup(){if(document.body.classList.contains('run'))E('play').click();E('rq').value=C.q;E('rc').value=C.c;E('rp').value=C.p;E('rbar').hidden=true;pip.classList.add('off');E('rdlg').showModal();cam()}
+function setup(){if(document.body.classList.contains('run'))E('play').click();E('rq').value=C.q;if(!pc)E('rc').value=C.c;E('rp').value=C.p;E('rbar').hidden=true;pip.classList.add('off');E('rdlg').showModal();cam()}
 E('recb').onclick=setup;self.recOpen=setup;if(!E('home').hidden)home();
-for(const[i,k]of[['rq','q'],['rc','c'],['rm','m']])E(i).onchange=e=>{C[k]=e.target.value;keep();cam()};
+for(const[i,k]of[['rq','q'],['rc',pc?'v':'c'],['rm','m']])E(i).onchange=e=>{C[k]=e.target.value;keep();cam()};
 E('rp').onchange=e=>{C.p=e.target.value;keep()};
 const quit=()=>{off();E('rbar').hidden=true;pip.classList.add('off')};
 E('rx').onclick=()=>{E('rdlg').close();quit()};E('rdlg').oncancel=quit;
