@@ -362,6 +362,7 @@ load();home();document.fonts?.ready.then(()=>draw(true));
 if(/ WordPrompterApp/.test(navigator.userAgent))document.getElementById('full').hidden=true;
 </script>
 <style>
+#rlost{position:absolute;left:0;right:0;top:0;z-index:4;background:#d92d20;color:#fff;font-size:20px;font-weight:700;text-align:center;padding:10px 14px;word-break:keep-all}#rlost.ok{background:#1f7a37}#rlost[hidden]{display:none}
 #recb{border-color:#ff7a66;color:#ffb4a6;font-weight:700}
 .rd{width:min(720px,96vw);max-height:96dvh;overflow:auto}
 .rd .bx{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;height:min(38dvh,340px)}
@@ -399,6 +400,9 @@ body.run #recb{display:none}
 <div id="rset">
 <label>화질<select id="rq"><option value="720">보통 (용량 작음)</option><option value="1080">좋음 (권장)</option><option value="2160">최고 4K (용량 큼)</option></select></label>
 <label>카메라<select id="rc"><option value="user">앞 카메라 (화면 쪽)</option><option value="environment">뒤 카메라</option></select></label>
+<label id="rshl" hidden>영상 모양<select id="rsh"><option value="w">가로 (유튜브)</option><option value="h">세로 (쇼츠)</option></select></label>
+<label id="rbgl" hidden>배경<select id="rbg"><option value="0">그대로</option><option value="blur">흐리게</option><option value="study">서재</option><option value="church">십자가 벽</option><option value="mine">내 사진 고르기</option></select></label>
+<input type="file" id="rbf" accept="image/*" hidden>
 <label id="rml">마이크<select id="rm"></select></label>
 <label>내 모습 보기<select id="rp"><option value="1">작게 보기</option><option value="0">안 보기</option></select></label>
 <label id="rbl" hidden>밝기<input id="rb" type="range"></label>
@@ -418,11 +422,11 @@ if(!N.mediaDevices?.getUserMedia||!self.MediaRecorder||/ WordPrompterApp/.test(N
 const mk=(t,p,h)=>{const e=document.createElement(t);Object.assign(e,p);if(h)e.innerHTML=h;return e};
 E('list').before(mk('button',{id:'recb',textContent:'영상 찍기'}));
 E('ctl').before(mk('div',{id:'rbar',hidden:true},'<button id="rgo" class="red">● 녹화 시작</button><span id="rt">0:00</span><button id="roff">그만두기</button>'));
-const pip=mk('video',{id:'pip',className:'off',autoplay:true,muted:true,playsInline:true});E('stage').append(pip);
+const pip=mk('video',{id:'pip',className:'off',autoplay:true,muted:true,playsInline:true});E('stage').append(pip);const lost=mk('div',{id:'rlost',hidden:true});lost.setAttribute('role','status');E('stage').append(lost);
 E('home').querySelector('#add').after(mk('section',{id:'rold',hidden:true},'<p>저장하지 않은 영상이 남아 있습니다.</p><div class="row"><button id="rget" class="pri">영상 꺼내기</button></div>'));
-let C={q:'1080',c:'user',m:'',v:'',p:'1',x:1,y:1,z:0};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
+let C={q:'1080',c:'user',m:'',v:'',bg:'0',sh:'w',p:'1',x:1,y:1,z:0};try{C={...C,...JSON.parse(localStorage.getItem('prompter_rec')||'{}')}}catch{}
 const keep=()=>{try{localStorage.setItem('prompter_rec',JSON.stringify(C))}catch{}};
-const RATE={720:4e6,1080:8e6,2160:25e6},ios=/iPad|iPhone/.test(N.userAgent)||(N.platform==='MacIntel'&&N.maxTouchPoints>1),pc=!ios&&!/Android|Mobile/i.test(N.userAgent);
+const RATE={480:2.5e6,720:4e6,1080:8e6,2160:25e6},ios=/iPad|iPhone/.test(N.userAgent)||(N.platform==='MacIntel'&&N.maxTouchPoints>1),pc=!ios&&!/Android|Mobile/i.test(N.userAgent);
 // 내 모습 상자: 끌어서 옮기고, 톡 누르면 크기 바꾸기
 const SZ=[.2,.32,.5],stg=E('stage');
 function put(){const W=stg.clientWidth,H=stg.clientHeight;if(!W||!H)return;const vw=pip.videoWidth||16,vh=pip.videoHeight||9,l=Math.min(W*.96,H*.9,Math.max(96,Math.min(W,H*1.4)*SZ[C.z]))/Math.max(vw,vh),w=vw*l,h=vh*l;
@@ -435,12 +439,79 @@ pip.onpointermove=e=>{if(!g||e.pointerId!==g.i)return;e.stopPropagation();const 
 pip.onpointerup=pip.onpointercancel=e=>{if(!g||e.pointerId!==g.i)return;e.stopPropagation();if(!g.m&&e.type==='pointerup')C.z=(C.z+1)%SZ.length;g=null;pip.classList.remove('mv');put();keep()};
 for(const t of['click','dblclick','touchstart','touchmove','touchend','contextmenu'])pip.addEventListener(t,e=>{e.stopPropagation();if(t==='contextmenu')e.preventDefault()});
 let st=null,ac=null,raf=0,rec=null,parts=[],t0=0,tick=0,wl=null,file=null,url='',ses=0;
+if(pc)E('rq').prepend(new Option('가벼움 (카메라가 자꾸 꺼질 때)','480'));
+// PC: 카메라나 마이크가 잠깐 끊겨도 녹화는 이어지게, 화면을 한 번 옮겨 그린 것을 찍음
+let mix=null,gaps=[],fix=0,seen=0,lastT=-1;
+const slp=t=>new Promise(r=>setTimeout(r,t));
+const want=v=>({width:{ideal:Math.round(+C.q*16/9)},height:{ideal:+C.q},frameRate:{ideal:30},...v});
+const aud=()=>({echoCancellation:false,noiseSuppression:true,autoGainControl:true,...(C.m?{deviceId:{ideal:C.m}}:{})});
+function hook(){const a=mix.ac,t=st.getAudioTracks()[0];try{mix.src?.disconnect()}catch{}mix.src=null;if(t?.readyState==='live'){mix.src=a.createMediaStreamSource(new MediaStream([t]));mix.src.connect(mix.out)}}
+const canBg=/[?&]test/.test(location.search)&&location.protocol!=='file:'&&!!self.WebAssembly&&!!self.DecompressionStream,useMix=()=>pc||C.bg!=='0';
+E('rshl').hidden=!pc||!canBg;if(!canBg)C.sh='w';E('rbgl').hidden=!canBg;if(!canBg)C.bg='0';if(!pc)C.sh='w';
+// 배경: 사람만 가려내 뒤를 바꿈. 모든 계산은 이 기기 안에서만 함
+let seg=null,segP=null,mask=null,mine=null;const PIC={};
+const pic=async k=>PIC[k]??=await new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=new URL('bg/'+k+'.jpg',document.baseURI)});
+const mineGet=async()=>{if(mine)return mine;const b=await tx2('readonly',s=>s.get('bg'));return b?mine=await createImageBitmap(b):null};
+const tx2=(m,f)=>new Promise((y,n)=>{const o=indexedDB.open('prompter_bg',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>n(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>{d.close();y(r?.result)};t.onerror=()=>{d.close();n(t.error)}}});
+function segOn(){return segP??=(async()=>{const U=n=>String(new URL('bg/'+n,document.baseURI));
+  if(!self.SelfieSegmentation)await new Promise((y,n)=>{const e=document.createElement('script');e.src=U('selfie_segmentation.js');e.onload=y;e.onerror=n;document.head.append(e)});
+  const w=await fetch(U('seg.wasm.gz'));if(!w.ok)throw Error('wasm');const wb=URL.createObjectURL(new Blob([await new Response(w.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()],{type:'application/wasm'}));
+  const z=new SelfieSegmentation({locateFile:n=>/simd_wasm_bin\.wasm$/.test(n)?wb:/\.data$/.test(n)?URL.createObjectURL(new Blob([])):U(n)});z.setOptions({modelSelection:1});z.onResults(r=>{mask=r.segmentationMask});await z.initialize();return seg=z})().catch(e=>{segP=null;throw e})}
+// 가장자리를 원래 화면의 색을 보고 다듬어 합침
+const VS='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;u.y=1.-u.y;gl_Position=vec4(p,0,1);}',FS=`precision highp float;varying vec2 u;uniform sampler2D V,M,B,O;uniform vec4 r,b;uniform vec2 px;uniform float keep;
+float mk(vec2 q){return texture2D(M,q).a;}
+void main(){vec2 q=(u-r.xy)/r.zw;vec3 bg=texture2D(B,b.xy+u*b.zw).rgb;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(bg,1.);return;}
+ vec3 c=texture2D(V,q).rgb;float s=0.,w=0.;
+ for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 d=vec2(float(i),float(j));vec2 z=q+d*px;vec3 k=texture2D(V,z).rgb-c;float g=exp(-dot(d,d)/9.-dot(k,k)*55.);s+=mk(z)*g;w+=g;}
+ float a=smoothstep(.38,.78,s/w);float e=a*(1.-a)*4.;
+ vec3 f=mix(c,c*.86+bg*.14,e*.8);gl_FragColor=vec4(mix(bg,f,a),1.);}`;
+function glNew(){const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:false,preserveDrawingBuffer:true,premultipliedAlpha:false});if(!g)throw Error('webgl');
+  const P=g.createProgram();for(const[t,x]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const o=g.createShader(t);g.shaderSource(o,x);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));g.attachShader(P,o)}
+  g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(P,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+  const T={};['V','M','B'].forEach((n,i)=>{const t=g.createTexture();T[n]=[t,i];g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);g.uniform1i(g.getUniformLocation(P,n),i)});
+  const up=(n,x)=>{g.activeTexture(g.TEXTURE0+T[n][1]);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,x)},U=n=>g.getUniformLocation(P,n);
+  return{c,up,draw(W,H,r,b,px){if(c.width!==W||c.height!==H){c.width=W;c.height=H}g.viewport(0,0,W,H);g.uniform4fv(U('r'),r);g.uniform4fv(U('b'),b);g.uniform2fv(U('px'),px);g.drawArrays(g.TRIANGLES,0,3)},end(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
+async function mixOn(){const v=mk('video',{muted:true,playsInline:true,autoplay:true});v.srcObject=st;v.play().catch(()=>{});
+  if(!v.videoWidth)await new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});setTimeout(r,4000)});
+  const vw=v.videoWidth||1280,vh=v.videoHeight||720,up=C.sh==='h',B=C.bg,c=mk('canvas',up?{width:Math.min(vw,vh),height:Math.round(Math.min(vw,vh)*16/9)}:{width:vw,height:vh}),x=c.getContext('2d',{alpha:false}),a=new(self.AudioContext||webkitAudioContext)();a.resume();
+  const m=mix={v,c,x,ac:a,out:a.createMediaStreamDestination(),r:0,n:0,ms:0};hook();
+  let gl=null,img=null;const W=c.width,H=c.height;
+  if(B!=='0'){[img]=await Promise.all([B==='blur'?null:B==='mine'?mineGet():pic(B+(H>W?'-h':'')),segOn()]);if(mix!==m)return;if(B==='mine'&&!img)throw Error('nopic');gl=m.gl=glNew();if(img)gl.up('B',img)}
+  const small=mk('canvas',{width:Math.round(W/12),height:Math.round(H/12)}),sx=small.getContext('2d');
+  const cov=(iw,ih,zoom=1)=>{const k=Math.max(W/iw,H/ih)*zoom;return[(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k]};
+  const paint=async()=>{const iw=v.videoWidth,ih=v.videoHeight;if(!iw)return;let q=cov(iw,ih);
+    if(!gl){x.drawImage(v,...q);return}
+    if(H>W&&img){const k=H*.74/ih;q=[(W-iw*k)/2,H-ih*k,iw*k,ih*k]}
+    const f=await createImageBitmap(v);await seg.send({image:v});if(mix!==m||!mask){f.close();return}
+    gl.up('V',f);gl.up('M',mask);let b;
+    if(img){const k=Math.max(W/img.width,H/img.height);b=[(1-W/k/img.width)/2,(1-H/k/img.height)/2,W/k/img.width,H/k/img.height]}
+    else{sx.filter='blur(2.2px)';sx.drawImage(f,...q.map((z,i)=>z/12+(i<2?-1.5:3)));gl.up('B',small);b=[0,0,1,1]}
+    gl.draw(W,H,[q[0]/W,q[1]/H,q[2]/W,q[3]/H],b,[2.2/iw,2.2/ih]);f.close();x.drawImage(gl.c,0,0)};
+  let busy=false,last=-1;const f=()=>{if(mix!==m)return;m.r=requestAnimationFrame(f);if(busy||v.readyState<2||v.currentTime===last)return;last=v.currentTime;busy=true;const t=performance.now();
+    paint().catch(()=>{}).finally(()=>{busy=false;if(gl&&++m.n>5){m.ms+=(performance.now()-t-m.ms)*.08;if(m.n===60&&m.ms>85&&E('rdlg').open)warn('이 기기에는 배경 바꾸기가 조금 무겁습니다. 움직임이 끊겨 보이면 화질을 낮추거나 배경을 「그대로」로 두세요.')}})};
+  await paint().catch(()=>{});f();
+  m.view=c.captureStream(30);m.s=new MediaStream([...m.view.getVideoTracks(),...m.out.stream.getAudioTracks()])}
+function mixOff(){if(!mix)return;const m=mix;mix=null;cancelAnimationFrame(m.r);clearInterval(m.w);m.s?.getTracks().forEach(t=>t.stop());m.v.srcObject=null;m.gl?.end();m.ac.close().catch(()=>{});lost.hidden=true}
+function watch(){if(!mix||fix)return;const now=performance.now(),v=st.getVideoTracks()[0],a=st.getAudioTracks()[0];
+  if(mix.v.currentTime!==lastT){lastT=mix.v.currentTime;seen=now}
+  const bv=v.readyState!=='live'||now-seen>3000,ba=a.readyState!=='live';if(bv||ba)heal(bv,ba)}
+async function heal(bv,ba){fix=1;const m=mix,g={t:Math.max(0,(performance.now()-t0)/1000-(bv?1:0)),v:bv,a:ba,ok:false};gaps.push(g);
+  lost.className='';lost.textContent=(bv?'카메라':'마이크')+'가 끊겨 다시 연결하고 있습니다. 잠깐 멈춰 주세요.';lost.hidden=false;
+  if(document.body.classList.contains('run'))E('play').click();
+  while(mix===m&&rec){
+    try{const old=st.getTracks().filter(t=>t.kind==='video'?bv:ba);old.forEach(t=>t.stop());
+      const n=await N.mediaDevices.getUserMedia({...(bv?{video:want(C.v?{deviceId:{exact:C.v}}:{})}:{}),...(ba?{audio:aud()}:{})});
+      if(mix!==m||!rec){n.getTracks().forEach(t=>t.stop());break}
+      old.forEach(t=>st.removeTrack(t));n.getTracks().forEach(t=>st.addTrack(t));if(bv){const z=new MediaStream(st.getVideoTracks());m.v.srcObject=z;m.v.play().catch(()=>{});await slp(700)}if(ba)hook();
+      g.ok=true;g.d=(performance.now()-t0)/1000-g.t;break}catch{await slp(1000)}
+    if(st.getAudioTracks()[0]?.readyState!=='live')ba=g.a=true}
+  seen=performance.now();lastT=-1;fix=0;if(g.ok&&mix===m){lost.className='ok';lost.textContent='다시 연결됐습니다. 「이어서」를 누르고 방금 읽던 문장부터 다시 읽으세요.';setTimeout(()=>{if(!fix)lost.hidden=true},8000)}}
 // 찍는 동안 기기에도 조금씩 저장해 두어, 꺼져도 남게 함
 const db=()=>new Promise((y,n)=>{const r=indexedDB.open('prompter_rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
 const tx=async(m,f)=>{const d=await db();try{return await new Promise((y,n)=>{const t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>y(r?.result);t.onerror=t.onabort=()=>n(t.error)})}finally{d.close()}};
 const wipe=()=>tx('readwrite',s=>s.clear()).catch(()=>{});
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s)%60).padStart(2,'0');
-function off(){cancelAnimationFrame(raf);ac?.close().catch(()=>{});ac=null;st?.getTracks().forEach(t=>{t.onended=null;t.stop()});st=null;E('rv').srcObject=pip.srcObject=null}
+function off(){mixOff();cancelAnimationFrame(raf);ac?.close().catch(()=>{});ac=null;st?.getTracks().forEach(t=>{t.onended=null;t.stop()});st=null;E('rv').srcObject=pip.srcObject=null}
 function warn(t){E('rw').textContent=t;E('rw').hidden=!t}
 async function cam(){
   off();E('rok').disabled=true;warn('');E('rinfo').textContent='카메라를 켜는 중입니다.';
@@ -450,14 +521,18 @@ async function cam(){
   try{if(pc&&C.v)try{st=await gum({deviceId:{exact:C.v}})}catch(e){if(e.name==='NotAllowedError')throw e;C.v='';st=await gum({})}else st=await gum(pc?{}:{facingMode:C.c})}
   catch(e){E('rinfo').textContent='';warn(e.name==='NotAllowedError'?'카메라와 마이크를 쓰도록 허락해 주세요. 주소창 옆의 설정에서 「카메라」와 「마이크」를 「허용」으로 바꾼 뒤 다시 눌러 주세요.':e.name==='NotFoundError'?'이 기기에서 카메라나 마이크를 찾지 못했습니다.':'카메라를 켜지 못했습니다. 카메라를 쓰는 다른 앱을 끄고 다시 눌러 주세요.');return}
   if(!E('rdlg').open){off();return}
-  const v=E('rv');v.srcObject=st;v.classList.toggle('mir',C.c==='user');v.play?.().catch(()=>{});
+  const mine0=st;
+  if(useMix()){if(C.bg!=='0')E('rinfo').textContent='배경을 준비하고 있습니다. 처음 한 번은 조금 걸립니다.';
+    try{await mixOn()}catch(e){if(st!==mine0)return;mixOff();const no=e.message==='nopic';C.bg=E('rbg').value='0';keep();if(pc)await mixOn();setTimeout(()=>warn(no?'먼저 배경으로 쓸 사진을 골라 주세요.':'이 기기에서는 배경 바꾸기가 되지 않아 「그대로」로 두었습니다. 인터넷 연결도 확인해 주세요.'),900)}
+    if(st!==mine0||!E('rdlg').open)return}
+  const v=E('rv');v.srcObject=mix?mix.view:st;v.classList.toggle('mir',C.c==='user');v.play?.().catch(()=>{});
   const vt=st.getVideoTracks()[0],at=st.getAudioTracks()[0];
   v.onloadedmetadata=v.onresize=()=>{const s=Math.min(v.videoWidth,v.videoHeight),L=v.videoWidth>=v.videoHeight;
     const m=+E('min').value,mb=Math.round((RATE[C.q]+128e3)/8e6*60*m);
     E('rinfo').textContent=`${L?'가로':'세로'} 영상 · ${s>=2100?'4K':s>=1000?'1080p(좋음)':s>=700?'720p(보통)':s+'p'} · ${m}분에 약 ${mb>=1000?(mb/1000).toFixed(1)+'GB':mb+'MB'}`;
-    if(!L)warn('지금은 세로 영상입니다. 유튜브용은 기기를 가로로 돌려 주세요.');else if(+C.q>s*1.2)warn('이 카메라는 고르신 화질까지 나오지 않아, 가장 좋은 화질로 맞췄습니다.');else if(!(pc&&/가상 카메라|virtual/i.test(vt.label)))warn('');
+    if(!L&&!pc)warn('지금은 세로 영상입니다. 유튜브용은 기기를 가로로 돌려 주세요.');else if(+C.q>(vt.getSettings().height||s)*1.2&&+C.q>s*1.2)warn('이 카메라는 고르신 화질까지 나오지 않아, 가장 좋은 화질로 맞췄습니다.');else if(!(pc&&/가상 카메라|virtual/i.test(vt.label)))warn('');
     if(ios&&N.standalone)warn('아이콘으로 여셨습니다. 영상을 찍을 때는 사파리에서 주소를 직접 여시는 쪽이 안전합니다.')};
-  const al=await N.mediaDevices.enumerateDevices();
+  const al=await N.mediaDevices.enumerateDevices();if(st!==mine0)return;
   if(pc){const cs=al.filter(d=>d.kind==='videoinput'),vir=d=>/가상 카메라|virtual/i.test(d?.label||''),me=cs.find(d=>d.deviceId===vt.getSettings().deviceId),real=cs.find(d=>d.label&&!vir(d));
     if(!C.pk&&vir(me)&&real&&C.v!==real.deviceId){C.v=real.deviceId;return cam()}
     if(vir(me))warn('휴대폰을 카메라로 쓰는 중입니다. 까맣게 나오면 휴대폰 잠금을 풀고 알림을 허락하시거나, 위 「카메라」 칸에서 다른 카메라를 고르세요.');
@@ -469,26 +544,31 @@ E('rc').replaceChildren(...cs.map((d,i)=>new Option((d.label||'카메라 '+(i+1)
   try{ac=new(self.AudioContext||webkitAudioContext)();const an=ac.createAnalyser(),b=new Uint8Array(an.fftSize=1024);ac.createMediaStreamSource(new MediaStream([at])).connect(an);ac.resume();
     const f=()=>{an.getByteTimeDomainData(b);let m=0;for(const x of b)m=Math.max(m,Math.abs(x-128));E('lev').firstChild.style.width=Math.min(100,m*1.4)+'%';raf=requestAnimationFrame(f)};f()}catch{}
   E('rok').disabled=false;
+  if(pc)for(const t of[vt,at])t.onended=async()=>{if(!E('rdlg').open||t!==vt&&t!==at)return;E('rok').disabled=true;await slp(1200);if(E('rdlg').open){await cam();if(st)warn('카메라가 저절로 꺼져서 다시 켰습니다. 자꾸 이러면 화질을 「가벼움」으로 바꾸거나, USB를 PC 뒤쪽에 꽂거나, 다른 카메라를 쓰세요.')}};
 }
-function setup(){if(document.body.classList.contains('run'))E('play').click();E('rq').value=C.q;if(!pc)E('rc').value=C.c;E('rp').value=C.p;E('rbar').hidden=true;pip.classList.add('off');E('rdlg').showModal();cam()}
+function setup(){if(document.body.classList.contains('run'))E('play').click();E('rq').value=C.q;if(!pc)E('rc').value=C.c;E('rp').value=C.p;E('rsh').value=C.sh;E('rbg').value=C.bg;E('rbar').hidden=true;pip.classList.add('off');E('rdlg').showModal();cam()}
 E('recb').onclick=setup;self.recOpen=setup;if(!E('home').hidden)home();
-for(const[i,k]of[['rq','q'],['rc',pc?'v':'c'],['rm','m']])E(i).onchange=e=>{C[k]=e.target.value;if(k==='v')C.pk=1;keep();cam()};
+for(const[i,k]of[['rq','q'],['rc',pc?'v':'c'],['rm','m'],['rsh','sh']])E(i).onchange=e=>{C[k]=e.target.value;if(k==='v')C.pk=1;keep();cam()};
+E('rbg').onchange=e=>{const k=e.target.value;if(k==='mine'){E('rbg').value=C.bg;E('rbf').value='';E('rbf').click();return}C.bg=k;keep();cam()};
+E('rbf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f),k=Math.min(1,1920/Math.max(b.width,b.height)),c=mk('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  mine=c;c.toBlob(z=>tx2('readwrite',s=>s.put(z,'bg')).catch(()=>{}),'image/jpeg',.9);C.bg='mine';E('rbg').value='mine';keep();cam()}catch{warn('이 사진은 열 수 없습니다. 다른 사진을 골라 주세요.')}};
 E('rp').onchange=e=>{C.p=e.target.value;keep()};
 const quit=()=>{off();E('rbar').hidden=true;pip.classList.add('off')};
 E('rx').onclick=()=>{E('rdlg').close();quit()};E('rdlg').oncancel=quit;
 E('rok').onclick=()=>{E('rdlg').close();cancelAnimationFrame(raf);ac?.close().catch(()=>{});ac=null;
-  pip.srcObject=st;pip.classList.toggle('mir',C.c==='user');pip.classList.toggle('off',C.p==='0');put();pip.play?.().catch(()=>{});
+  pip.srcObject=mix?mix.view:st;pip.classList.toggle('mir',C.c==='user');pip.classList.toggle('off',C.p==='0');put();pip.play?.().catch(()=>{});
   E('rgo').textContent='● 녹화 시작';E('rt').textContent='0:00';E('roff').hidden=false;E('rbar').hidden=false};
 E('roff').onclick=quit;
 E('rgo').onclick=()=>rec?end():begin();
 async function begin(){
   const type=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.640033,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  try{rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:RATE[C.q],audioBitsPerSecond:128e3})}catch{try{rec=new MediaRecorder(st)}catch{rec=null;alertBar('이 기기에서는 녹화가 되지 않습니다.');return}}
+  const src=mix?mix.s:st;gaps=[];
+  try{rec=new MediaRecorder(src,{mimeType:type,videoBitsPerSecond:RATE[C.q],audioBitsPerSecond:128e3})}catch{try{rec=new MediaRecorder(src)}catch{rec=null;alertBar('이 기기에서는 녹화가 되지 않습니다.');return}}
   await wipe();parts=[];ses=Date.now();
   rec.ondataavailable=e=>{if(!e.data.size)return;parts.push(e.data);const d=e.data,ty=rec?.mimeType||type;d.arrayBuffer().then(b=>tx('readwrite',s=>s.add({s:ses,ty,b}))).catch(()=>{})};
   rec.onerror=()=>end();rec.onstop=done;
-  st.getTracks().forEach(t=>t.onended=()=>end());
-  rec.start(2000);t0=performance.now();
+  st.getTracks().forEach(t=>t.onended=mix?null:()=>end());
+  rec.start(2000);t0=performance.now();if(mix){seen=t0;lastT=-1;mix.w=setInterval(watch,500)}
   try{wl=await N.wakeLock.request('screen')}catch{}
   document.body.classList.add('recing');E('rgo').textContent='■ 녹화 끝내기';E('roff').hidden=true;E('recb').disabled=E('list').disabled=true;
   tick=setInterval(()=>E('rt').textContent=mm((performance.now()-t0)/1000),500);
@@ -507,6 +587,7 @@ function result(b,d){
   file=new File([b],`설교영상_${n.getFullYear()}${z(n.getMonth()+1)}${z(n.getDate())}_${z(n.getHours())}${z(n.getMinutes())}.${b.type.includes('mp4')?'mp4':'webm'}`,{type:b.type});
   URL.revokeObjectURL(url);url=URL.createObjectURL(file);const v=E('rplay');v.src=url;
   const mb=b.size/1e6;E('rsz').textContent=(d?`길이 ${mm(d)} · `:'')+`용량 ${mb>=1000?(mb/1000).toFixed(1)+'GB':mb<1?'1MB 이하':Math.round(mb)+'MB'}. 저장하신 뒤 「지우고 닫기」를 누르세요.`;
+  const G=d?gaps:[];if(G.length)E('rsz').textContent+=` 찍는 동안 ${G.length}번 끊겼다가 이어졌습니다(${G.map(g=>mm(g.t)).join(', ')}). 그 부분은 화면이나 소리가 멈춰 있으니 잘라 내세요.`;
   let can=false;try{can=!!N.canShare?.({files:[file]})&&N.maxTouchPoints>0}catch{}
   E('rshare').hidden=!can;E('rshare').textContent=ios?'저장하기 (「비디오 저장」 누르기)':'저장·보내기';E('rdown').classList.toggle('pri',!can);
   E('rdown').href=url;E('rdown').download=file.name;sure=false;E('rdel').textContent='지우고 닫기';E('rend').showModal();
